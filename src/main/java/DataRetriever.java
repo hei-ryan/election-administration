@@ -109,4 +109,27 @@ public class DataRetriever {
             throw new RuntimeException(e);
         }
     }
+
+    ElectionWinner findWinner() {
+        DBConnection dbConnection = new DBConnection();
+        try (Connection connection = dbConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(
+                     """
+                                  select candidate_name, valid_vote_count
+                                  from  valid_vote
+                                  order by valid_vote_count desc
+                                  limit 1;
+                             """);
+             ResultSet resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                ElectionWinner electionWinner = new ElectionWinner();
+                electionWinner.setValidVoteCount(resultSet.getLong("valid_vote_count"));
+                electionWinner.setCandidateName(resultSet.getString("candidate_name"));
+                return electionWinner;
+            }
+            throw new RuntimeException("Unable to compute election winner");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

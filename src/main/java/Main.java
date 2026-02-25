@@ -5,6 +5,7 @@ public class Main {
         //System.out.println(dataRetriever.countVotesByType());
         //System.out.println(dataRetriever.countValidVotesByCandidate());
         //System.out.println(dataRetriever.computeVoteSummary());
-        System.out.println(dataRetriever.computeTurnoutRate());
+        //System.out.println(dataRetriever.computeTurnoutRate());
+        System.out.println(dataRetriever.findWinner());
     }
 }
