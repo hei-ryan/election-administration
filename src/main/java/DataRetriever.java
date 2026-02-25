@@ -41,4 +41,27 @@ public class DataRetriever {
             throw new RuntimeException(e);
         }
     }
+
+    List<CandidateVoteCount> countValidVotesByCandidate() {
+        DBConnection dbConnection = new DBConnection();
+        List<CandidateVoteCount> candidateVoteCounts = new ArrayList<>();
+        try (Connection connection = dbConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement("""
+                     select count(case when vote_type = 'VALID' THEN 1 end) as valid_vote_count, c.name as candidate_name
+                     from vote
+                              join public.candidate c on c.id = vote.candidate_id
+                     group by c.name
+                     """);
+             ResultSet resultSet = preparedStatement.executeQuery()) {
+            while (resultSet.next()) {
+                CandidateVoteCount candidateVoteCount = new CandidateVoteCount();
+                candidateVoteCount.setValidVoteCount(resultSet.getLong("valid_vote_count"));
+                candidateVoteCount.setCandidateName(resultSet.getString("candidate_name"));
+                candidateVoteCounts.add(candidateVoteCount);
+            }
+            return candidateVoteCounts;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
