@@ -88,4 +88,25 @@ public class DataRetriever {
             throw new RuntimeException(e);
         }
     }
+
+    double computeTurnoutRate() {
+        DBConnection dbConnection = new DBConnection();
+        try (Connection connection = dbConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(
+                     """
+                                  select (total_votes::numeric / total_voters::numeric) * 100.0 as turn_out_rate
+                                  from (select count(vote.id) as total_votes
+                                        from vote) total_vote,
+                                       (select count(id) as total_voters
+                                        from voter) total_voter;
+                             """);
+             ResultSet resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                return resultSet.getDouble("turn_out_rate");
+            }
+            throw new RuntimeException("Unable to compute vote summary");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
