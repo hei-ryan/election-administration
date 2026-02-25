@@ -6,6 +6,7 @@ public class Main {
         DataRetriever dataRetriever = new DataRetriever();
         //System.out.println("totalVote=" + dataRetriever.countAllVotes());
         //System.out.println(dataRetriever.countVotesByType());
-        System.out.println(dataRetriever.countValidVotesByCandidate());
+        //System.out.println(dataRetriever.countValidVotesByCandidate());
+        System.out.println(dataRetriever.computeVoteSummary());
     }
 }

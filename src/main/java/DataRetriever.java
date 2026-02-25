@@ -64,4 +64,28 @@ public class DataRetriever {
             throw new RuntimeException(e);
         }
     }
+
+    VoteSummary computeVoteSummary() {
+        DBConnection dbConnection = new DBConnection();
+        try (Connection connection = dbConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(
+                     """
+                                  select count(case when vote_type = 'VALID' THEN 1 end) as valid_count,
+                                                                                                        count(case when vote_type = 'BLANK' THEN 1 end) as blank_count,
+                                                                                                        count(case when vote_type = 'NULL' THEN 1 end) as null_count
+                                                                                                 from vote
+                             """);
+             ResultSet resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                VoteSummary voteSummary = new VoteSummary();
+                voteSummary.setValidCount(resultSet.getLong("valid_count"));
+                voteSummary.setBlankCount(resultSet.getLong("blank_count"));
+                voteSummary.setNullCount(resultSet.getLong("null_count"));
+                return voteSummary;
+            }
+            throw new RuntimeException("Unable to compute vote summary");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }
